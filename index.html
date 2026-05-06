@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arab-US Portal | Persiapan Ujian Sekolah</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .arabic { font-family: 'Amiri', serif; direction: rtl; }
+        
+        /* Page Transitions */
+        .page-view { display: none; animation: fadeIn 0.4s ease-out; }
+        .page-view.active { display: block; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .active-nav { background-color: #1d4ed8; color: white; }
+        
+        /* Quiz Styles */
+        .option-btn { transition: all 0.2s; border: 2px solid #e5e7eb; cursor: pointer; position: relative; overflow: hidden; }
+        .option-btn:hover:not(:disabled) { border-color: #3b82f6; background-color: #eff6ff; }
+        .option-btn.correct { border-color: #10b981; background-color: #ecfdf5; color: #065f46; }
+        .option-btn.wrong { border-color: #ef4444; background-color: #fef2f2; color: #991b1b; }
+        
+        .tab-btn.active { border-bottom: 3px solid #1d4ed8; color: #1d4ed8; }
+        .tab-pane { display: none; }
+        .tab-pane.active { display: grid; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+
+    <!-- Desktop Sidebar / Mobile Bottom Nav -->
+    <nav class="fixed bottom-0 left-0 w-full bg-white border-t border-slate-200 z-50 md:top-0 md:w-64 md:h-full md:border-r md:border-t-0 p-4">
+        <div class="hidden md:flex items-center gap-3 mb-10 px-2">
+            <div class="bg-blue-600 p-2 rounded-xl text-white">
+                <i data-lucide="book-open"></i>
+            </div>
+            <h1 class="text-xl font-extrabold tracking-tighter">ARAB-US</h1>
+        </div>
+        
+        <div class="flex md:flex-col justify-around md:justify-start gap-2">
+            <button onclick="switchView('home')" id="nav-home" class="nav-item flex flex-col md:flex-row items-center gap-3 px-4 py-3 rounded-2xl transition active-nav">
+                <i data-lucide="layout-grid"></i> <span class="text-xs md:text-base font-bold">Materi</span>
+            </button>
+            <button onclick="switchView('quiz')" id="nav-quiz" class="nav-item flex flex-col md:flex-row items-center gap-3 px-4 py-3 rounded-2xl transition text-slate-500">
+                <i data-lucide="zap"></i> <span class="text-xs md:text-base font-bold">Latihan</span>
+            </button>
+            <button onclick="switchView('info')" id="nav-info" class="nav-item flex flex-col md:flex-row items-center gap-3 px-4 py-3 rounded-2xl transition text-slate-500">
+                <i data-lucide="info"></i> <span class="text-xs md:text-base font-bold">Tentang</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="md:ml-64 p-4 md:p-8 pb-24 md:pb-8">
+        
+        <!-- MATERI PAGE -->
+        <div id="view-home" class="page-view active">
+            <header class="mb-10">
+                <h2 class="text-3xl font-black mb-2">Pusat Materi</h2>
+                <p class="text-slate-500">Pilih topik yang ingin kamu pelajari hari ini.</p>
+            </header>
+
+            <div class="space-y-12">
+                <!-- Profesi Section -->
+                <section>
+                    <div class="flex items-center gap-3 mb-6">
+                        <i data-lucide="briefcase" class="text-blue-600"></i>
+                        <h3 class="text-xl font-bold">Profesi (الْمِهْنَةُ)</h3>
+                    </div>
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 text-center">
+                            <p class="arabic text-2xl mb-1 text-blue-700">مُدَرِّسٌ</p>
+                            <p class="text-sm font-bold text-slate-500">Guru</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 text-center">
+                            <p class="arabic text-2xl mb-1 text-blue-700">طَبِيْبٌ</p>
+                            <p class="text-sm font-bold text-slate-500">Dokter</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 text-center">
+                            <p class="arabic text-2xl mb-1 text-blue-700">سَائِقٌ</p>
+                            <p class="text-sm font-bold text-slate-500">Supir</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 text-center">
+                            <p class="arabic text-2xl mb-1 text-blue-700">طَيَّارٌ</p>
+                            <p class="text-sm font-bold text-slate-500">Pilot</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Nama Benda Section with Clean Tabs -->
+                <section>
+                    <div class="flex items-center gap-3 mb-6">
+                        <i data-lucide="package" class="text-purple-600"></i>
+                        <h3 class="text-xl font-bold">Nama Benda (الْأَسْمَاءُ)</h3>
+                    </div>
+                    
+                    <div class="bg-white rounded-[2rem] shadow-sm border border-slate-100 overflow-hidden">
+                        <div class="flex border-b bg-slate-50/50">
+                            <button onclick="switchTab('kelas')" id="tab-btn-kelas" class="tab-btn flex-1 py-4 font-bold active">Kelas</button>
+                            <button onclick="switchTab('rumah')" id="tab-btn-rumah" class="tab-btn flex-1 py-4 font-bold">Rumah</button>
+                            <button onclick="switchTab('tidur')" id="tab-btn-tidur" class="tab-btn flex-1 py-4 font-bold">Tidur</button>
+                            <button onclick="switchTab('mandi')" id="tab-btn-mandi" class="tab-btn flex-1 py-4 font-bold">Mandi</button>
+                        </div>
+                        <div class="p-6 md:p-8">
+                            <div id="pane-kelas" class="tab-pane active grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <div class="bg-slate-50 p-4 rounded-2xl flex justify-between"><span>Kursi</span> <span class="arabic font-bold">كُرْسِيٌّ</span></div>
+                                <div class="bg-slate-50 p-4 rounded-2xl flex justify-between"><span>Meja</span> <span class="arabic font-bold">مَكْتَبٌ</span></div>
+                                <div class="bg-slate-50 p-4 rounded-2xl flex justify-between"><span>Papan Tulis</span> <span class="arabic font-bold">سَبُّوْرَةٌ</span></div>
+                            </div>
+                            <div id="pane-rumah" class="tab-pane grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <div class="bg-slate-50 p-4 rounded-2xl flex justify-between"><span>Sofa</span> <span class="arabic font-bold">أَرِيْكَةٌ</span></div>
+                                <div class="bg-slate-50 p-4 rounded-2xl flex justify-between"><span>Motor</span> <span class="arabic font-bold">جَوَّالَةٌ</span></div>
+                                <div class="bg-slate-50 p-4 rounded-2xl flex justify-between"><span>Mobil</span> <span class="arabic font-bold">سَيَّارَةٌ</span></div>
+                            </div>
+                            <div id="pane-tidur" class="tab-pane grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <div class="bg-slate-50 p-4 rounded-2xl flex justify-between"><span>Bantal</span> <span class="arabic font-bold">وِسَادَةٌ</span></div>
+                                <div class="bg-slate-50 p-4 rounded-2xl flex justify-between"><span>Selimut</span> <span class="arabic font-bold">لِحَافٌ</span></div>
+                                <div class="bg-slate-50 p-4 rounded-2xl flex justify-between"><span>Lemari</span> <span class="arabic font-bold">خِزَانَةٌ</span></div>
+                            </div>
+                            <div id="pane-mandi" class="tab-pane grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <div class="bg-slate-50 p-4 rounded-2xl flex justify-between"><span>Sabun</span> <span class="arabic font-bold">صَابُوْنٌ</span></div>
+                                <div class="bg-slate-50 p-4 rounded-2xl flex justify-between"><span>Pasta Gigi</span> <span class="arabic font-bold">مَعْجُوْنٌ</span></div>
+                                <div class="bg-slate-50 p-4 rounded-2xl flex justify-between"><span>Sikat Gigi</span> <span class="arabic font-bold">فِرْشَاةٌ</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Warna & Tata Bahasa Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <section>
+                        <div class="flex items-center gap-3 mb-6">
+                            <i data-lucide="palette" class="text-red-600"></i>
+                            <h3 class="text-xl font-bold">Warna</h3>
+                        </div>
+                        <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead class="border-b">
+                                    <tr class="text-slate-400 text-xs uppercase tracking-widest">
+                                        <th class="pb-3">Indo</th>
+                                        <th class="pb-3">Mudzakkar</th>
+                                        <th class="pb-3">Muannats</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-sm">
+                                    <tr class="border-b"><td class="py-3">Hitam</td><td class="arabic py-3">أَسْوَدُ</td><td class="arabic py-3">سَوْدَاءُ</td></tr>
+                                    <tr class="border-b"><td class="py-3">Putih</td><td class="arabic py-3">أَبْيَضُ</td><td class="arabic py-3">بَيْضَاءُ</td></tr>
+                                    <tr><td class="py-3">Merah</td><td class="arabic py-3">أَحْمَرُ</td><td class="arabic py-3">حَمْرَاءُ</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                    <section>
+                        <div class="flex items-center gap-3 mb-6">
+                            <i data-lucide="languages" class="text-green-600"></i>
+                            <h3 class="text-xl font-bold">Tata Bahasa</h3>
+                        </div>
+                        <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 space-y-4">
+                            <div class="bg-blue-50 p-4 rounded-2xl">
+                                <p class="font-bold text-blue-800 text-sm mb-1">Maf'ulun Bih (Objek)</p>
+                                <p class="text-xs text-blue-600">Harakat akhir <strong>Fathah</strong> ( َ ).</p>
+                            </div>
+                            <div class="bg-green-50 p-4 rounded-2xl">
+                                <p class="font-bold text-green-800 text-sm mb-1">Huruf Jar</p>
+                                <p class="text-xs text-green-600">Harakat kata selanjutnya <strong>Kasrah</strong> ( ِ ).</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+
+        <!-- LATIHAN PAGE -->
+        <div id="view-quiz" class="page-view">
+            <div id="quiz-setup" class="max-w-xl mx-auto text-center py-20">
+                <div class="inline-block p-4 bg-amber-100 text-amber-600 rounded-full mb-6">
+                    <i data-lucide="zap" class="w-12 h-12"></i>
+                </div>
+                <h2 class="text-4xl font-black mb-4">Mulai Latihan!</h2>
+                <p class="text-slate-500 mb-10">Pilih jumlah soal untuk sesi ini. Soal akan diacak secara otomatis.</p>
+                
+                <div class="flex items-center justify-center gap-6 mb-10 bg-white p-4 rounded-3xl shadow-sm border border-slate-100 inline-flex mx-auto">
+                    <button onclick="adjustCount(-5)" class="w-12 h-12 flex items-center justify-center bg-slate-100 rounded-xl hover:bg-slate-200 transition">-</button>
+                    <span id="quiz-count-display" class="text-4xl font-black w-16">10</span>
+                    <button onclick="adjustCount(5)" class="w-12 h-12 flex items-center justify-center bg-slate-100 rounded-xl hover:bg-slate-200 transition">+</button>
+                </div>
+                
+                <button onclick="startQuiz()" class="w-full bg-blue-700 text-white py-5 rounded-[2rem] font-black text-xl hover:bg-blue-800 shadow-xl shadow-blue-200 transition">
+                    Mulai Sesi
+                </button>
+            </div>
+
+            <div id="quiz-active" class="hidden max-w-2xl mx-auto py-10">
+                <div class="flex justify-between items-center mb-10">
+                    <span id="quiz-progress" class="bg-blue-700 text-white px-6 py-2 rounded-2xl font-black text-sm">1 / 10</span>
+                    <div class="flex items-center gap-2 text-slate-400">
+                        <i data-lucide="timer" class="w-4 h-4"></i>
+                        <span id="quiz-timer" class="font-bold">00:00</span>
+                    </div>
+                </div>
+
+                <div class="mb-10">
+                    <h3 id="quiz-q-text" class="text-2xl md:text-3xl font-black leading-tight">...</h3>
+                </div>
+
+                <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    <!-- Dinamis -->
+                </div>
+
+                <div id="quiz-feedback" class="text-center h-8 font-bold opacity-0 transition-opacity"></div>
+            </div>
+
+            <div id="quiz-finish" class="hidden max-w-xl mx-auto text-center py-20">
+                <div class="w-32 h-32 bg-green-100 text-green-600 rounded-[2.5rem] flex items-center justify-center mx-auto mb-10 transform rotate-6 shadow-xl">
+                    <i data-lucide="award" class="w-16 h-16"></i>
+                </div>
+                <h2 class="text-4xl font-black mb-2">Latihan Selesai!</h2>
+                <p class="text-slate-500 mb-8">Skor kamu berhasil dihitung.</p>
+                <div class="bg-white p-10 rounded-[3rem] shadow-sm border border-slate-100 mb-10">
+                    <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-2">Skor Akhir</p>
+                    <p id="quiz-final-score" class="text-8xl font-black text-blue-700">0</p>
+                </div>
+                <button onclick="switchView('quiz')" class="w-full bg-slate-900 text-white py-5 rounded-[2rem] font-black text-xl hover:bg-slate-800 transition">
+                    Coba Lagi
+                </button>
+            </div>
+        </div>
+
+        <!-- INFO PAGE -->
+        <div id="view-info" class="page-view max-w-2xl">
+            <h2 class="text-3xl font-black mb-6">Tentang Portal Ini</h2>
+            <p class="text-slate-600 leading-relaxed mb-6">Portal ini dirancang untuk membantu persiapan Ujian Sekolah (US) Bahasa Arab. Seluruh materi mengacu pada kisi-kisi resmi.</p>
+            <div class="bg-white p-8 rounded-[2rem] border border-slate-100">
+                <h4 class="font-bold mb-4">Fitur Utama:</h4>
+                <ul class="space-y-4 text-slate-500">
+                    <li class="flex gap-3"><i data-lucide="check" class="text-green-500"></i> Materi yang terstruktur rapi.</li>
+                    <li class="flex gap-3"><i data-lucide="check" class="text-green-500"></i> Latihan soal adaptif dengan sistem acak.</li>
+                    <li class="flex gap-3"><i data-lucide="check" class="text-green-500"></i> Otomatis pindah soal untuk kecepatan belajar.</li>
+                </ul>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        // Database Soal
+        const MASTER_BANK = [
+            { q: "Seseorang yang mengemudikan pesawat terbang disebut...", a: "طَيَّارٌ", o: ["سَائِقٌ", "طَبِيْبٌ", "رُبَّانٌ"] },
+            { q: "Apa bahasa Arab dari 'Masinis'?", a: "سَائِقُ الْقِطَارِ", o: ["سَائِقُ السَّيَّارَةِ", "تَاجِرٌ", "مُدَرِّسٌ"] },
+            { q: "Apa arti dari kosa kata 'قَارِئٌ'?", a: "Pembaca", o: ["Penulis", "Supir", "Dokter"] },
+            { q: "Benda di kelas yang digunakan untuk duduk adalah...", a: "كُرْسِيٌّ", o: ["مَكْتَبٌ", "سَبُّوْرَةٌ", "بَابٌ"] },
+            { q: "Bahasa Arab dari 'Jam Dinding' adalah...", a: "سَاعَةُ الْجِدَارِ", o: ["خَرِيْطَةٌ", "مِرْآةٌ", "مِصْبَاحٌ"] },
+            { q: "Apa bahasa Arab dari 'Mobil'?", a: "سَيَّارَةٌ", o: ["جَوَّالَةٌ", "دَرَّاجَةٌ", "قِطَارٌ"] },
+            { q: "Warna hitam (Mudzakkar) adalah...", a: "أَسْوَدُ", o: ["سَوْدَاءُ", "أَحْمَرُ", "أَبْيَضُ"] },
+            { q: "Warna merah (Muannats) adalah...", a: "حَمْرَاءُ", o: ["أَحْمَرُ", "سَوْدَاءُ", "أَزْرَقُ"] },
+            { q: "Objek dalam kalimat Bahasa Arab disebut...", a: "Maf'ulun Bih", o: ["Fa'il", "Mubtada", "Khobar"] },
+            { q: "Huruf jar 'إِلَى' memiliki arti...", a: "Ke", o: ["Dari", "Di dalam", "Di atas"] },
+            { q: "Apa bahasa Arab dari 'Bantal'?", a: "وِسَادَةٌ", o: ["سَرِيْرٌ", "لِحَافٌ", "خِزَانَةٌ"] },
+            { q: "Benda untuk membersihkan gigi adalah...", a: "فِرْشَاةُ الْأَسْنَانِ", o: ["صَابُوْنٌ", "شَمْبُوْ", "مَاءٌ"] }
+        ];
+
+        let currentQuestions = [];
+        let curIdx = 0;
+        let score = 0;
+        let quizCount = 10;
+        let quizInterval;
+        let quizStartTime;
+
+        // View Logic
+        function switchView(viewId) {
+            document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+            document.getElementById('view-' + viewId).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active-nav', 'text-slate-500'));
+            document.getElementById('nav-' + viewId).classList.add('active-nav');
+            
+            // Special reset for quiz view
+            if(viewId === 'quiz') {
+                document.getElementById('quiz-setup').style.display = 'block';
+                document.getElementById('quiz-active').classList.add('hidden');
+                document.getElementById('quiz-finish').classList.add('hidden');
+                clearInterval(quizInterval);
+            }
+        }
+
+        // Tab Logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.getElementById('tab-btn-' + tabId).classList.add('active');
+            document.getElementById('pane-' + tabId).classList.add('active');
+        }
+
+        // Quiz Logic
+        function adjustCount(val) {
+            quizCount = Math.max(5, Math.min(20, quizCount + val));
+            document.getElementById('quiz-count-display').innerText = quizCount;
+        }
+
+        function shuffle(arr) {
+            return arr.sort(() => Math.random() - 0.5);
+        }
+
+        function startQuiz() {
+            const shuffled = shuffle([...MASTER_BANK]);
+            currentQuestions = shuffled.slice(0, quizCount);
+            curIdx = 0;
+            score = 0;
+            
+            document.getElementById('quiz-setup').style.display = 'none';
+            document.getElementById('quiz-active').classList.remove('hidden');
+            
+            quizStartTime = Date.now();
+            quizInterval = setInterval(updateTimer, 1000);
+            
+            showQuestion();
+        }
+
+        function updateTimer() {
+            const diff = Math.floor((Date.now() - quizStartTime) / 1000);
+            const m = Math.floor(diff / 60).toString().padStart(2, '0');
+            const s = (diff % 60).toString().padStart(2, '0');
+            document.getElementById('quiz-timer').innerText = `${m}:${s}`;
+        }
+
+        function showQuestion() {
+            const q = currentQuestions[curIdx];
+            document.getElementById('quiz-progress').innerText = `${curIdx + 1} / ${currentQuestions.length}`;
+            document.getElementById('quiz-q-text').innerText = q.q;
+            document.getElementById('quiz-feedback').style.opacity = '0';
+            
+            const options = shuffle([q.a, ...q.o]);
+            const container = document.getElementById('quiz-options');
+            container.innerHTML = '';
+            
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn p-6 rounded-3xl text-left font-bold bg-white shadow-sm flex items-center justify-between group';
+                const isArabic = /[\u0600-\u06FF]/.test(opt);
+                btn.innerHTML = `<span class="${isArabic ? 'arabic text-2xl' : 'text-lg'}">${opt}</span>`;
+                btn.onclick = () => selectAnswer(btn, opt, q.a);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(btn, selected, correct) {
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(b => b.disabled = true);
+            
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.style.opacity = '1';
+
+            if (selected === correct) {
+                btn.classList.add('correct');
+                score += (100 / currentQuestions.length);
+                feedback.innerText = "BENAR! ✓";
+                feedback.className = "text-center font-bold text-green-600";
+            } else {
+                btn.classList.add('wrong');
+                feedback.innerText = "SALAH! ✗";
+                feedback.className = "text-center font-bold text-red-600";
+                buttons.forEach(b => {
+                    if (b.innerText.includes(correct)) b.classList.add('correct');
+                });
+            }
+            
+            // OTOMATIS PINDAH SOAL SETELAH 1.5 DETIK
+            setTimeout(() => {
+                curIdx++;
+                if (curIdx < currentQuestions.length) {
+                    showQuestion();
+                } else {
+                    finishQuiz();
+                }
+            }, 1500);
+        }
+
+        function finishQuiz() {
+            clearInterval(quizInterval);
+            document.getElementById('quiz-active').classList.add('hidden');
+            document.getElementById('quiz-finish').classList.remove('hidden');
+            document.getElementById('quiz-final-score').innerText = Math.round(score);
+        }
+    </script>
+</body>
+</html>
